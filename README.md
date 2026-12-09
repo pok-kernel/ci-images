@@ -35,3 +35,10 @@ the digest-pinned base. The installers come from POK commit
 
 Grant `pok-kernel/pok` Read separately on each private package under
 **Package settings → Manage Actions access**.
+
+## Ccache layer
+
+Apply `toolchains/ccache/Dockerfile` to an existing image with
+`docker build --build-arg BASE=ghcr.io/pok-kernel/IMAGE@sha256:DIGEST toolchains/ccache`.
+Meson detects ccache for native builds. The layer also wraps the two
+explicit cross compiler names without requiring ccache on developer hosts.
