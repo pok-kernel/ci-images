@@ -17,3 +17,28 @@ protected and require review of changes. Confirm `ci-images` has Write
 package access and `pok` has Read under the package's Manage Actions
 access settings. Consumer workflows should pin the manifest digest
 printed by the push, not the tag.
+
+## Specialized images
+
+Build each image with `docker build toolchains/ocarina` or
+`docker build toolchains/ramses` after authenticating to GHCR to pull
+the digest-pinned base. The installers come from POK commit
+`8cc4b136ad69d76197ee2041adf572a6f6f9f4ae`.
+
+- `pok-ci-ocarina` includes the patched Ocarina 2021.1 toolchain and
+  the GNAT 15 i686 cross-compiler. Ocarina's corresponding upstream
+  archive, patch, and build script are in `/usr/share/ocarina-source`.
+- `pok-ci-ramses` includes OSATE 2.13.0 and RAMSES
+  2.0.1.202307092238 at `/opt/osate`. OSATE includes licensing and
+  copyright notices in that directory. The installer records the
+  upstream Eclipse p2 repositories for RAMSES and its dependencies.
+
+Grant `pok-kernel/pok` Read separately on each private package under
+**Package settings → Manage Actions access**.
+
+## Ccache layer
+
+Apply `toolchains/ccache/Dockerfile` to an existing image with
+`docker build --build-arg BASE=ghcr.io/pok-kernel/IMAGE@sha256:DIGEST toolchains/ccache`.
+Meson detects ccache for native builds. The layer also wraps the two
+explicit cross compiler names without requiring ccache on developer hosts.
